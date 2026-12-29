@@ -49,7 +49,10 @@ const explain=e=>{if(e.auth||e.status===401){store.del('tok');showLogin('La conn
 
 /* ---------- données ---------- */
 const st={pl:store.get('pl',LATIN),style:'',en:'',q:'',sort:'new',doubt:false,tab:'titres',max:50,who:''};
-let playlists=store.get('lists',[]),T=[],byId=new Map(),G=null,playing=false;
+// Playlists masquées : celles qui commencent par @ les Top 100 et « Ce soir je DJ ». Ordre : le numéro au début du nom (#1, #2, #3.0, #3.1…).
+const HIDE=/^\s*@|\btop\b.*\b100\b|\b100\b.*\btop\b|\btop (songs|titres)\b|ce soir\W+je\W+dj/i,num=n=>{const m=n.match(/^\s*#?\s*(\d+)(?:[.,](\d+))?/);return m?+m[1]*1000+(+m[2]||0):1e9};
+const tidy=l=>l.filter(p=>!HIDE.test(p.name)).map((p,i)=>[p,i]).sort((a,b)=>num(a[0].name)-num(b[0].name)||a[1]-b[1]).map(q=>q[0]);
+let playlists=tidy(store.get('lists',[])),T=[],byId=new Map(),G=null,playing=false;
 const slim=x=>{const t=x.item||x.track;if(!t||t.type==='episode'||!t.uri)return null;const im=t.album?.images||[];return{id:t.id||t.uri,uri:t.uri,name:t.name||'Sans titre',by:(t.artists||[]).map(a=>a.name).filter(Boolean),img:(im[im.length-2]||im[0]||{}).url||'',add:x.added_at||'',local:!!(x.is_local||t.is_local)}};
 const load=raw=>{fam=pick(raw||[]);T=[];byId=new Map();for(const r of raw||[])if(!byId.has(r.id)){const t={...r};byId.set(t.id,t);T.push(t)}
  for(const t of T){const f=fixOf(t.id),b=known(t.id);t.en=b?b[2]:-1;t.bpm=b?b[3]:0;if(f){t.st=f[0];t.sure=f[1];t.why=f[2]||''}else if(b){t.st=b[0];t.sure=b[1]}else t.st=null}
@@ -57,8 +60,8 @@ const load=raw=>{fam=pick(raw||[]);T=[];byId=new Map();for(const r of raw||[])if
  G=null;st.who='';$('who').innerHTML='';if(only)first=true;render()};
 let run=0;
 const sync=async force=>{const me=++run,id=st.pl;const c=await cache(id);if(me!==run)return;load(c?.items);if(!c)$('sm').textContent='Premier chargement…';
- try{const lists=[];let p='/me/playlists?limit=50';while(p){const r=await api(p);for(const x of r.items||[])if(x)lists.push({id:x.id,name:x.name,snap:x.snapshot_id,own:x.owner?.id,n:(x.items||x.tracks||{}).total});p=r.next}
-  if(me!==run)return;const uid=store.get('uid',null)||(await api('/me')).id;store.set('uid',uid);playlists=lists.filter(l=>l.own===uid);store.set('lists',playlists);fillLists();
+ try{const lists=[];let p='/me/playlists?limit=50';while(p){const r=await api(p);for(const x of r.items||[])if(x)lists.push({id:x.id,name:x.name,snap:x.snapshot_id,own:x.owner?.id,n:(x.items||x.tracks||{}).total,img:((im,k)=>(im[k]||im[0]||{}).url||'')(x.images||[],1)});p=r.next}
+  if(me!==run)return;const uid=store.get('uid',null)||(await api('/me')).id;store.set('uid',uid);playlists=tidy(lists.filter(l=>l.own===uid));store.set('lists',playlists);fillLists();
   const cur=playlists.find(l=>l.id===id);if(!cur){if(playlists.length){st.pl=playlists[0].id;store.set('pl',st.pl);fillLists();return sync()}$('sm').textContent='Aucune playlist à toi trouvée.';return}
   if(!force&&c&&c.snap===cur.snap){$('sm').textContent='Playlist à jour.';return}
   const raw=[];let u=`/playlists/${id}/items?limit=100`;while(u){const r=await api(u);for(const x of r.items||[]){const s=slim(x);if(s)raw.push(s)}if(me!==run)return;$('sm').textContent=`Chargement : ${raw.length} sur ${r.total}`;u=r.next}
@@ -72,7 +75,9 @@ const RM=matchMedia('(prefers-reduced-motion:reduce)'),LINK='<svg viewBox="0 0 2
 const PLAY='<svg viewBox="0 0 20 20"><path d="M3 1l15 9L3 19z"/></svg>',PAUSE='<svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>';
 const fresh=t=>t.add&&Date.now()-Date.parse(t.add)<7*864e5;
 const row=(t,i)=>{const s=sty(t.st);return`<div class="t" data-id="${esc(t.id)}" style="--i:${Math.min(i||0,12)}"><button class="p${cur===t.uri?' on':''}" data-play aria-label="Écouter ${esc(t.name)}">${t.img.startsWith('https://')?`<img src="${esc(t.img)}" alt="" loading="lazy">`:''}<i>${PLAY}</i></button><div><strong${fresh(t)?' class="new" title="Nouveau"':''}>${esc(t.name)}</strong><span>${esc(t.by.join(', '))}${t.bpm&&st.sort==='bpm'?' · '+t.bpm+' BPM':''}</span>${t.why?`<em>${esc(t.why)}</em>`:''}<div class="st"><i style="background:${s[2]}"></i><select aria-label="Style de ${esc(t.name)}"><option value=""${t.st?'':' selected'}>Sans style</option>${(us=>us.some(k=>k[0]===t.st)||!t.st?us:[sty(t.st),...us])(usable()).map(k=>`<option value="${esc(k[0])}"${k[0]===t.st?' selected':''}>${esc(k[1])}</option>`).join('')}</select>${t.sure||!t.st?'':'<button class="ok">Confirmer</button>'}</div></div>${t.local?'<i></i>':`<a class="lk" href="https://open.spotify.com/track/${esc(t.id)}" aria-label="Ouvrir ${esc(t.name)} dans Spotify">${LINK}</a>`}</div>`};
-const fillLists=()=>{$('pls').innerHTML=playlists.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');$('pls').value=st.pl};
+const cov=(l,c='')=>`<span class="cv ${c}">${l?.img?.startsWith('https://')?`<img src="${esc(l.img)}" alt="" loading="lazy">`:esc((l?.name||'').match(/\d+([.,]\d+)?/)?.[0]||'♪')}</span>`;
+const fillLists=()=>{const c=playlists.find(l=>l.id===st.pl);$('plb').innerHTML=cov(c)+`<b>${esc(c?.name||'Playlists')}</b><svg viewBox="0 0 24 24" class="ic"><path d="M7 10l5 5 5-5"/></svg>`;$('plb').setAttribute('aria-label','Changer de playlist. Actuelle : '+(c?.name||'aucune'));
+ $('pkg').innerHTML=playlists.map((l,i)=>`<button data-pl="${esc(l.id)}" style="--i:${Math.min(i,17)}"${l.id===st.pl?' aria-current="true"':''}>${cov(l)}<b>${esc(l.name)}</b><small>${Number.isFinite(l.n)?plural(l.n,'titre'):''}</small></button>`).join('')};
 const head=()=>{const c={};T.forEach(t=>c[t.st]=(c[t.st]||0)+1);const ks=[...styles.map(s=>s[0]),''].filter(k=>c[k]),show=ks.some(Boolean);
  if(st.style&&!c[st.style])st.style='';const kk=ks.filter(Boolean).sort((a,b)=>c[b]-c[a]),sig=st.pl+kk.map(k=>k+sty(k)[1]+sty(k)[2]).join(),box=$('tiles');box.hidden=$('dist').hidden=!show;box.classList.toggle('on',!!st.style);$('dist').className=st.style?'on':'';
  if(box.dataset.s!==sig){box.dataset.s=sig;box.scrollLeft=0;box.innerHTML=kk.map(k=>`<button data-k="${esc(k)}"><i style="background:${sty(k)[2]}"></i>${esc(sty(k)[1])}<b></b></button>`).join('');$('dist').innerHTML=kk.map((k,i)=>`<i data-k="${esc(k)}" style="background:${sty(k)[2]};animation-delay:${i*45}ms"></i>`).join('')}
@@ -207,7 +212,12 @@ const doImport=()=>{try{const m=$('imp').value.match(/[\[{][\s\S]*[\]}]/),j=JSON
 
 /* ---------- événements ---------- */
 $('lf').onsubmit=e=>{e.preventDefault();login($('cid').value.trim())};$('cpr').onclick=async()=>{try{await navigator.clipboard.writeText(REDIRECT);$('cpr').textContent='Copié'}catch{$('lerr').textContent="Copie refusée : sélectionne l'adresse à la main."}};
-$('pls').onchange=e=>{st.pl=e.target.value;st.style='';st.en='';st.max=50;st.doubt=false;pop=true;store.set('pl',st.pl);sync()};
+const choose=id=>{st.pl=id;st.style='';st.en='';st.max=50;st.doubt=false;pop=true;store.set('pl',id);fillLists();scrollTo(0,0);sync()};
+const pkOff=f=>{const d=$('pk');if(!d.open||d.classList.contains('bye'))return;d.classList.add('bye');setTimeout(()=>{d.classList.remove('bye');d.close();f?.()},RM.matches?0:240)};
+$('plb').onclick=()=>{fillLists();$('pk').showModal();$('pkg').querySelector('[aria-current]')?.scrollIntoView({block:'center'})};$('pkx').onclick=()=>pkOff();$('pk').oncancel=e=>{e.preventDefault();pkOff()};
+$('pkg').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;const id=b.dataset.pl;if(id===st.pl)return pkOff();if(!document.startViewTransition||RM.matches){$('pk').close();return choose(id)}
+ // la pochette choisie glisse jusqu'à l'en-tête
+ const c=b.querySelector('.cv');c.style.viewTransitionName='cov';document.startViewTransition(()=>{$('pk').close();choose(id);$('plb').querySelector('.cv').style.viewTransitionName='cov'}).finished.finally(()=>{const v=$('plb').querySelector('.cv');if(v)v.style.viewTransitionName=''})};
 $('tiles').onclick=e=>{const b=e.target.closest('button');if(b){pop=true;b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});st.style=st.style===b.dataset.k?'':b.dataset.k;st.max=50;head();list()}};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b){pop=true;st.en=b.dataset.v;st.max=50;head();list()}};
 $('go').onclick=()=>mix(mood());$('q').oninput=e=>{st.q=e.target.value;st.max=50;list()};$('sort').onchange=e=>{pop=true;st.sort=e.target.value;list()};$('doubt').onclick=()=>{pop=true;st.doubt=!st.doubt;list()};$('more').onclick=()=>{st.max+=50;list()};

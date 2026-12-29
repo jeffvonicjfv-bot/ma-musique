@@ -16,7 +16,7 @@
 <li>Copie le « Client ID » ici. N'utilise jamais le « Client secret ».</li></ol>
 <form id="lf"><label for="cid">Client ID</label><input id="cid" autocomplete="off" autocapitalize="off" spellcheck="false" required pattern="\s*[0-9a-fA-F]{32}\s*" title="32 lettres et chiffres"><button class="big main">Se connecter à Spotify</button></form><p id="lerr" role="alert"></p></section>
 <div id="app" hidden>
-<header class="w"><h1 id="ttl" class="sr">Ma musique</h1><div class="top"><select id="pls" aria-label="Playlist"></select><button id="setb" class="icb" aria-label="Réglages" aria-expanded="false"><svg viewBox="0 0 24 24" class="ic"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/></svg></button></div><p id="sm" class="soft" role="status"></p></header>
+<header class="w"><h1 id="ttl" class="sr">Ma musique</h1><div class="top"><button id="plb" aria-haspopup="dialog"></button><button id="setb" class="icb" aria-label="Réglages" aria-expanded="false"><svg viewBox="0 0 24 24" class="ic"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/></svg></button></div><p id="sm" class="soft" role="status"></p></header>
 <main class="w"><nav role="tablist"><button role="tab" data-t="titres">Titres</button><button role="tab" data-t="carte">Carte</button><i id="ink"></i></nav>
 <section id="titres"><div id="dist" aria-hidden="true"></div><div id="tiles" class="sc" role="group" aria-label="Style"></div>
 <div class="act"><div><b id="n"></b><div class="seg" id="seg" role="group" aria-label="Énergie"><button data-v="">Tout</button><button data-v="0">Calme</button><button data-v="1">Moyen</button><button data-v="2">À fond</button></div></div><button id="go" aria-label="Lancer"></button></div>
@@ -35,4 +35,5 @@
 <label for="imp">Réponse de Claude ou sauvegarde</label><textarea id="imp" rows="4"></textarea><button id="impb" class="ghost">Importer</button>
 <h2>Compte</h2><button id="ref" class="ghost">Actualiser la playlist</button><button id="out" class="ghost">Se déconnecter</button></div>
 <div id="bar"><div id="eq" aria-hidden="true"><i></i><i></i><i></i></div><div id="msg" role="status">Prêt à jouer</div><button id="pp" aria-label="Lecture ou pause"></button><button id="nx" aria-label="Titre suivant"><svg viewBox="0 0 20 20"><path d="M2 2l11 8L2 18zM14 2h4v16h-4z"/></svg></button></div></div>
+<dialog id="pk" aria-label="Choisir une playlist"><div class="pkh"><h2>Playlists</h2><button id="pkx" class="icb" aria-label="Fermer"><svg viewBox="0 0 24 24" class="ic"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="pkg"></div></dialog>
 <script type="module" src="app.js"></script></body></html>
