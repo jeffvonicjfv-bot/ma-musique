@@ -27,7 +27,11 @@
 <div class="info"><span id="n"></span><button id="doubt" class="ghost" aria-pressed="false">À confirmer</button><button id="mk" class="ghost">Créer cette playlist</button></div>
 <div id="mkbox" class="card" hidden><label for="mkn">Nom de la playlist privée</label><input id="mkn" maxlength="100"><p id="mkt" class="soft"></p><div class="rowb"><button id="mkok" class="main">Créer dans Spotify</button><button id="mkno" class="ghost">Annuler</button></div></div>
 <div id="list"></div><button id="more" class="ghost full">Voir plus</button></section>
-<section id="carte" hidden><div class="tools"><input id="mq" list="arts" placeholder="Aller à un artiste" aria-label="Aller à un artiste"><datalist id="arts"></datalist><button id="back" class="ghost" hidden>Vue d'ensemble</button></div><p id="maph" class="soft"></p><div id="map"></div><button id="mapm" class="ghost full">Plus d'artistes</button><div id="leg"></div><div id="who"></div></section></main>
+<section id="carte" hidden><div class="seg" id="mscope" role="group" aria-label="Étendue de la carte"><button data-v="0" aria-pressed="true">Tout</button><button data-v="1" aria-pressed="false">Playlist</button><button data-v="2" aria-pressed="false">Ponts entre genres</button></div>
+<select id="brs" aria-label="Rencontre entre deux genres" hidden></select>
+<input id="mq" list="arts" placeholder="Aller à un artiste" aria-label="Aller à un artiste"><datalist id="arts"></datalist><p id="maph" class="soft"></p>
+<div id="mapbox"><canvas id="cv" tabindex="0" role="img" aria-label="Carte des artistes. La recherche juste au-dessus donne les mêmes informations en texte."></canvas><div class="mt"><button id="mhome">Tout voir</button><button id="mfull">Plein écran</button></div><div class="mz"><button id="mplus" aria-label="Zoomer">+</button><button id="mminus" aria-label="Dézoomer">−</button></div><div id="mcard" hidden></div></div>
+<div id="leg"></div><div id="who"></div></section></main>
 <div id="set" class="w" hidden><h2>Couleurs et styles</h2><div id="sw"></div><button id="adds" class="ghost">Ajouter un style</button>
 <label for="font">Police</label><select id="font"><option>DM Sans</option><option>Montserrat</option><option>Outfit</option><option>Sora</option><option>Space Grotesk</option></select><button id="rst" class="ghost">Couleurs de départ</button>
 <h2>Vérifier des titres avec Claude</h2><p class="soft">Copie la liste, colle-la dans Claude, puis colle sa réponse ci-dessous.</p><button id="cpd" class="ghost">Copier 40 titres à confirmer</button>
