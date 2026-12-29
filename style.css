@@ -95,3 +95,4 @@ section{animation:rise .5s var(--e)}
 #dkr::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c,#fff) var(--p,0%),#ffffff24 var(--p,0%))}#dkr::-moz-range-thumb{border:0;width:18px;height:18px;background:#f5f5f7}
 .wait #dkpp{animation:dkw 1s ease-in-out infinite alternate}@keyframes dkw{to{opacity:.45}}.rm #dkpp{animation:none}
 .kd img,.kd .nc{max-height:38vh}#dkb{margin-top:14px}
+dialog:focus{outline:none}
