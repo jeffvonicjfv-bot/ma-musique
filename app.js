@@ -100,35 +100,51 @@ const grow=()=>{const nw=[];for(const t of ALL.values())if(!M.seen.has(t.id)){M.
    o={n:a,f:g.f,s:t.st||'',x,y,c:[],t:new Set(),r:rOf(1)};M.N.set(a,o)}o.t.add(t.id);o.r=rOf(o.t.size)}}
  const tr=new Map();for(const a of M.N.values()){a.l=new Map();for(const t of a.t){if(!tr.has(t))tr.set(t,[]);tr.get(t).push(a)}}
  for(const l of tr.values())for(const a of l)for(const b of l)if(a!==b)a.l.set(b,(a.l.get(b)||0)+1);
- M.O=[...M.N.values()].sort((a,b)=>b.t.size-a.t.size);M.E=[];for(const a of M.O)for(const[b,w]of a.l)if(a.n<b.n)M.E.push([a,b,w]);M.B=M.E.filter(([a,b])=>a.f!==b.f).sort((p,q)=>q[2]-p[2]||q[0].t.size+q[1].t.size-p[0].t.size-p[1].t.size);neb=null};
+ M.O=[...M.N.values()].sort((a,b)=>b.t.size-a.t.size||b.l.size-a.l.size);M.E=[];for(const a of M.O)for(const[b,w]of a.l)if(a.n<b.n)M.E.push([a,b,w]);M.B=M.E.filter(([a,b])=>a.f!==b.f).sort((p,q)=>q[2]-p[2]||q[0].t.size+q[1].t.size-p[0].t.size-p[1].t.size);const pc={};for(const e of M.B){const q=pair(e);pc[q]=(pc[q]||0)+1}M.R=Object.entries(pc).map(([q,n])=>[...q.split('-').map(Number),n]).sort((a,b)=>a[2]-b[2]);Z=null;neb=null};
 const pair=([a,b])=>Math.min(a.f,b.f)+'-'+Math.max(a.f,b.f),brl=()=>M.B.filter(e=>!brp||pair(e)===brp);
 // Halo de couleur sous chaque territoire, dessiné une fois.
-const nebula=()=>{const xs=M.O.map(a=>a.x),ys=M.O.map(a=>a.y),p=70,x=Math.min(...xs)-p,y=Math.min(...ys)-p,w=Math.max(...xs)+p-x,h=Math.max(...ys)+p-y,q=.5,c=document.createElement('canvas');c.width=w*q;c.height=h*q;const g=c.getContext('2d');g.scale(q,q);g.translate(-x,-y);
- for(const a of M.O){const R=a.r+34,f=M.fam[a.f][5],s=g.createRadialGradient(a.x,a.y,0,a.x,a.y,R);s.addColorStop(0,f+'1c');s.addColorStop(1,f+'00');g.fillStyle=s;g.fillRect(a.x-R,a.y-R,2*R,2*R)}neb={c,x,y,w,h};M.box=[x,y,w,h]};
+const nebula=()=>{const xs=M.O.map(a=>a.x),ys=M.O.map(a=>a.y),p=130,x=Math.min(...xs)-p,y=Math.min(...ys)-p,w=Math.max(...xs)+p-x,h=Math.max(...ys)+p-y,q=.3,c=document.createElement('canvas');c.width=w*q;c.height=h*q;const g=c.getContext('2d');g.scale(q,q);g.translate(-x,-y);
+ for(const a of M.O){const R=a.r+88,f=M.fam[a.f][5],s=g.createRadialGradient(a.x,a.y,0,a.x,a.y,R);s.addColorStop(0,f+'17');s.addColorStop(1,f+'00');g.fillStyle=s;g.fillRect(a.x-R,a.y-R,2*R,2*R)}neb={c,x,y,w,h};M.box=[x,y,w,h]};
 const mix2=(a,t)=>'#'+[1,3,5].map((i,j)=>Math.round(parseInt(a.substr(i,2),16)*t+[18,18,18][j]*(1-t)).toString(16).padStart(2,'0')).join('');
+// Apparition au zoom : à chaque niveau, un artiste ne s'affiche que s'il a la place pour son point et son nom.
+// Les plus présents passent d'abord. Une fois apparu, il reste en zoomant.
+const FN=()=>'"'+look.font+'",system-ui,sans-serif',mc=document.createElement('canvas').getContext('2d'),wd=(t,f)=>{mc.font=f;return mc.measureText(t).width};
+const cut=n=>n.length>24?n.slice(0,23)+'…':n,px=(a,k)=>(2.8+a.r*.34)*Math.min((k/.12)**.17,2),fsz=(f,k)=>Math.round(Math.min(Math.max(12+f[4]*k*.05,13),24)),fon=(f,k)=>f[4]*k<210;
+const lod=(l,plain)=>{const z=new Map(),f700='700 13px '+FN(),rk={},rank=new Map();for(const a of l){a.w=wd(cut(a.n),f700);rank.set(a,rk[a.f]=(rk[a.f]??-1)+1)}
+ for(let k=.05;k<16;k*=1.2){const g=new Map(),cells=b=>{const o=[];for(let x=Math.floor(b[0]/90);x<=Math.floor(b[2]/90);x++)for(let y=Math.floor(b[1]/45);y<=Math.floor(b[3]/45);y++)o.push(x+','+y);return o},
+  free=b=>cells(b).every(c=>(g.get(c)||[]).every(q=>b[0]>=q[2]||b[2]<=q[0]||b[1]>=q[3]||b[3]<=q[1])),add=b=>{for(const c of cells(b)){const m=g.get(c);m?m.push(b):g.set(c,[b])}},
+  box=a=>{const r=px(a,k),w=Math.max(a.w/2,r)+7;return[a.x*k-w,a.y*k-r-5,a.x*k+w,a.y*k+r+22]};
+  if(!plain)for(const f of M.fam)if(fon(f,k)){const w=wd(f[1],`800 ${fsz(f,k)}px ${FN()}`)/2+8;add([f[2]*k-w,f[3]*k-16,f[2]*k+w,f[3]*k+16])}
+  for(const a of l)if(z.has(a))add(box(a));for(const a of l)if(!z.has(a)){const q=M.fam[a.f][4]*k;if(!plain&&(q<78||rank.get(a)>=q*q/(only?450:800)))continue;const b=box(a);if(free(b)){add(b);z.set(a,k)}}if(z.size===l.length)break}
+ return z};
+let Z=null,zk='';
+const scope=()=>{const sel=st.who&&M.N.get(st.who),key=[st.who,only&&st.pl,br&&brp,br,M.O.length,look.font,fk].join('|');if(Z&&key===zk)return;zk=key;
+ const l=sel?[sel,...[...sel.l].sort((p,q)=>q[1]-p[1]||q[0].t.size-p[0].t.size).map(q=>q[0]),...M.O.filter(a=>a!==sel&&!sel.l.has(a)&&a.c.some(c=>sel.c.includes(c)))]:only?M.O.filter(a=>G.cnt.has(a.n)).sort((a,b)=>cntp(b)-cntp(a)):br?[...new Set(brl().flatMap(e=>[e[0],e[1]]))].sort((a,b)=>b.t.size-a.t.size):M.O;Z=lod(l,!!sel||br&&!!brp)};
+let fk=0;const cntp=a=>Object.values(G.cnt.get(a.n)||{}).reduce((x,y)=>x+y,0);
 const draw=()=>{raf=0;const cv=$('cv');if(!M?.O||!cv.clientWidth)return;const d=Math.min(devicePixelRatio||1,2.5),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
- if(!neb)nebula();const g=cv.getContext('2d'),{k,x,y}=vw,X=v=>(v-x)*k+W/2,Y=v=>(v-y)*k+H/2,F='"'+look.font+'",system-ui,sans-serif';g.setTransform(d,0,0,d,0,0);g.fillStyle='#121212';g.fillRect(0,0,W,H);
- const sel=st.who&&M.N.get(st.who),hot=sel?new Set([sel,...sel.l.keys(),...M.O.filter(a=>a.c.some(c=>sel.c.includes(c)))]):null,bs=br?new Set(brl().flatMap(e=>[e[0],e[1]])):null,on1=a=>only?G.cnt.has(a.n):bs?bs.has(a):true,lit=a=>hot?hot.has(a):on1(a);
- g.globalAlpha=hot||only||br?.5:1;g.drawImage(neb.c,X(neb.x),Y(neb.y),neb.w*k,neb.h*k);g.globalAlpha=1;
- const vis=(a,m=0)=>{const p=X(a.x),q=Y(a.y),r=a.r*k+m;return p>-r&&p<W+r&&q>-r&&q<H+r};
- // groupes
- const show=k>.42;if(show)for(const h of hulls){if(X(h.x)<-200||X(h.x)>W+200)continue;const mine=!hot||(sel.c.includes(h.i)),f=M.fam[h.f][5];g.globalAlpha=mine?1:.25;g.lineJoin=g.lineCap='round';g.beginPath();h.h.forEach((p,i)=>i?g.lineTo(X(p.x),Y(p.y)):g.moveTo(X(p.x),Y(p.y)));g.closePath();const mr=Math.max(...h.m.map(a=>a.r))+6;for(const[c,e]of[[mix2(f,.7),1.5],[mix2(f,.2),0]]){g.lineWidth=2*(mr*k+e);g.strokeStyle=g.fillStyle=c;g.stroke();g.fill()}g.globalAlpha=1}
- // feats
- g.lineCap='round';for(const[a,b,w]of M.E){if(!hot&&(br||!only&&a.f!==b.f))continue;const m=sel&&(a===sel||b===sel);if(hot&&!m)continue;if(!m&&(w*k<.55||!on1(a)||!on1(b)))continue;if(!m&&!vis(a,40)&&!vis(b,40))continue;const o=m?(a===sel?b:a):a;g.strokeStyle=m?M.fam[o.f][5]:'#ffffff';g.globalAlpha=m?.75:.16;g.lineWidth=Math.min(m?1.2+w*.7:.6+w*.35,m?8:4);g.beginPath();const x1=X(a.x),y1=Y(a.y),x2=X(b.x),y2=Y(b.y);g.moveTo(x1,y1);g.quadraticCurveTo((x1+x2)/2-(y2-y1)*.12,(y1+y2)/2+(x2-x1)*.12,x2,y2);g.stroke()}
- // ponts entre deux genres : trait en dégradé, d'une couleur à l'autre
- if(!hot&&!only)for(const[a,b,w]of br?brl():M.B){if(!vis(a,60)&&!vis(b,60)&&k>1)continue;const x1=X(a.x),y1=Y(a.y),x2=X(b.x),y2=Y(b.y),q=g.createLinearGradient(x1,y1,x2,y2);q.addColorStop(0,M.fam[a.f][5]);q.addColorStop(1,M.fam[b.f][5]);g.strokeStyle=q;g.globalAlpha=br?.85:.42;g.lineWidth=Math.min((br?1.3:.9)+w*.5,5);g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo((x1+x2)/2-(y2-y1)*.14,(y1+y2)/2+(x2-x1)*.14,x2,y2);g.stroke()}
- if(sel){g.setLineDash([3,6]);g.globalAlpha=.7;g.strokeStyle='#fff';g.lineWidth=1.5;for(const a of hot)if(a!==sel&&!sel.l.has(a)){g.beginPath();g.moveTo(X(sel.x),Y(sel.y));g.lineTo(X(a.x),Y(a.y));g.stroke()}g.setLineDash([])}
- for(const pass of[0,1])for(const a of M.O){const l=lit(a);if(l!==!!pass||!vis(a))continue;g.globalAlpha=l?1:.16;g.fillStyle=only&&G.col(a.n)||M.fam[a.f][5];g.beginPath();g.arc(X(a.x),Y(a.y),Math.max(a.r*k,l?1.1:.8),0,7);g.fill();if(a===sel){g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}}
- g.globalAlpha=1;
- // noms : du plus important au moins important, sans chevauchement
- const B=[];g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
- const put=(t,p,q,s,w,c,must,al=1,pill)=>{g.font=`${w} ${s}px ${F}`;const L=g.measureText(t).width/2+3,h=s*.62;if(p+L<0||p-L>W||q<-h||q>H+h)return false;if(!must)for(const b of B)if(p-L<b[2]&&p+L>b[0]&&q-h<b[3]&&q+h>b[1])return false;B.push([p-L,q-h,p+L,q+h]);g.globalAlpha=al;if(pill){g.fillStyle='#121212e6';g.beginPath();g.roundRect(p-L-4,q-h-3,2*L+8,2*h+6,8);g.fill();g.strokeStyle=pill;g.lineWidth=1.5;g.stroke()}g.strokeStyle='#121212';g.lineWidth=4;if(!pill)g.strokeText(t,p,q);g.fillStyle=c;g.fillText(t,p,q);g.globalAlpha=1;return true};
- const name=(a,must)=>put(a.n.length>24?a.n.slice(0,23)+'…':a.n,X(a.x),Y(a.y)+a.r*k+9,Math.min(12+a.r*k*.09,17),700,'#fff',must);
- if(sel){name(sel,true);for(const a of[...hot].sort((p,q)=>(sel.l.get(q)||0)-(sel.l.get(p)||0)))if(a!==sel)name(a)}
- else{const fs=only?[]:[...M.fam].sort((a,b)=>b[4]-a[4]);const big=()=>{if(k<.75)for(const f of fs)put(f[1],X(f[2]),Y(f[3]),Math.round(Math.min(12+f[4]*k*.09,24)),800,'#fff')};if(!brp||!br)big();
-  if(show&&k<2.4&&!br)for(const h of hulls)put(h.name,X(h.x),Y(h.y)-14,13,800,'#fff',false,1,M.fam[h.f][5]);
-  if(k>.42&&k<1.5&&!br)for(const s of M.sty){const f=base[s[0]]?.styles?.find(q=>q[0]===s[1]);if(f&&(!only||s[0]===fam))put(sty(s[1])[1].toUpperCase(),X(s[2]),Y(s[3]),12,800,'#e8e8e8',false,.75)}
-  const l=br?[...new Map(brl().flatMap(e=>[[e[0],0],[e[1],0]])).keys()]:M.O;for(const a of l)if((br&&(brp||k>.3)||a.r*k>4.6)&&vis(a))if(on1(a))name(a);if(br&&brp)big()}};
+ if(!neb)nebula();scope();const g=cv.getContext('2d'),{k,x,y}=vw,X=v=>(v-x)*k+W/2,Y=v=>(v-y)*k+H/2,F=FN();g.setTransform(d,0,0,d,0,0);g.fillStyle='#121212';g.fillRect(0,0,W,H);
+ const sel=st.who&&M.N.get(st.who),fc=a=>M.fam[a.f][5],al=a=>{const z=Z.get(a);return z===undefined||k<z?0:Math.min(1,(k/z-1)/.12+.15)},see=a=>{const p=X(a.x),q=Y(a.y);return p>-90&&p<W+90&&q>-40&&q<H+40};
+ g.imageSmoothingQuality='high';g.globalAlpha=(sel||only||br?.5:1)*Math.max(.28,Math.min(1,1.15-k*1.1));g.drawImage(neb.c,X(neb.x),Y(neb.y),neb.w*k,neb.h*k);g.globalAlpha=1;g.lineCap=g.lineJoin='round';
+ const arc=(x1,y1,x2,y2,c1,c2,w,o,b=.13)=>{let c=c1;if(c1!==c2){c=g.createLinearGradient(x1,y1,x2,y2);c.addColorStop(0,c1);c.addColorStop(1,c2)}g.strokeStyle=c;g.globalAlpha=o;g.lineWidth=w;const mx=(x1+x2)/2-(y2-y1)*b,my=(y1+y2)/2+(x2-x1)*b;g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo(mx,my,x2,y2);g.stroke();return[(x1+x2)/4+mx/2,(y1+y2)/4+my/2]};
+ const all=!sel&&!only,B=[];
+ // De loin : un ruban par rencontre entre deux genres, plus épais s'il y a plus de feats.
+ const far=all&&!brp,tags=[];if(far)for(const[a,b,n]of M.R){const p=M.fam[a],q=M.fam[b],o=Math.min(1,Math.max(0,(.42-k)/.16));if(!o||n<(br?2:5))continue;const m=arc(X(p[2]),Y(p[3]),X(q[2]),Y(q[3]),p[5],q[5],Math.min(1+n*.16,8),o*(br?.8:.4));if(br&&n>4)tags.push([m,n,o])}
+ // Groupes : le contour apparaît dès que deux membres sont visibles.
+ const hs=[];if(!br&&(k>.3||sel))for(const h of hulls){const v=h.m.filter(a=>al(a)>.4);if(v.length<2||sel&&!sel.c.includes(h.i))continue;const c=M.fam[h.f][5],R=Math.max(...h.m.map(a=>px(a,k)))+7;if(X(h.x)<-300||X(h.x)>W+300)continue;g.globalAlpha=1;g.beginPath();h.h.forEach((p,i)=>i?g.lineTo(X(p.x),Y(p.y)):g.moveTo(X(p.x),Y(p.y)));g.closePath();for(const[q,e]of[[mix2(c,.75),1.5],[mix2(c,.22),0]]){g.lineWidth=2*(R+e);g.strokeStyle=g.fillStyle=q;g.stroke();g.fill()}hs.push([h,c,R])}
+ // Feats, seulement entre artistes visibles.
+ if(sel){for(const[a,w]of sel.l)arc(X(sel.x),Y(sel.y),X(a.x),Y(a.y),fc(a),fc(a),Math.min(1.2+w*.6,7),al(a)?.8:.3);g.setLineDash([3,6]);for(const a of Z.keys())if(a!==sel&&!sel.l.has(a)&&al(a))arc(X(sel.x),Y(sel.y),X(a.x),Y(a.y),'#fff','#fff',1.5,.6,0);g.setLineDash([])}
+ else if(br&&brp)for(const[a,b,w]of brl())arc(X(a.x),Y(a.y),X(b.x),Y(b.y),fc(a),fc(b),Math.min(1.5+w*.5,5),.85);
+ else for(const[a,b,w]of br?M.B:M.E){const o=Math.min(al(a),al(b));if(!o||!see(a)&&!see(b))continue;const x=a.f!==b.f;if(only&&!(G.cnt.has(a.n)&&G.cnt.has(b.n)))continue;arc(X(a.x),Y(a.y),X(b.x),Y(b.y),x?fc(a):'#ffffff',x?fc(b):'#ffffff',Math.min(.8+w*.4,5),o*(x?.5:.13))}
+ const list=[...Z.keys()].filter(see);if(sel||br&&brp)for(const a of list)if(!al(a)){g.globalAlpha=.8;g.fillStyle=fc(a);g.beginPath();g.arc(X(a.x),Y(a.y),2.2,0,7);g.fill()}
+ const V=list.filter(a=>al(a)>0);for(const a of V){g.globalAlpha=al(a);g.fillStyle=only&&G.col(a.n)||fc(a);g.beginPath();g.arc(X(a.x),Y(a.y),px(a,k),0,7);g.fill();if(a===sel){g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}}
+ g.textAlign='center';g.textBaseline='middle';
+ const put=(t,p,q,s,w,c,al=1,pill,must)=>{g.font=`${w} ${s}px ${F}`;const L=g.measureText(t).width/2+3,h=s*.62+(pill?3:0);if(p+L<0||p-L>W||q<-h||q>H+h)return;if(!must)for(const b of B)if(p-L<b[2]&&p+L>b[0]&&q-h<b[3]&&q+h>b[1])return;B.push([p-L,q-h,p+L,q+h]);g.globalAlpha=al;if(pill){g.fillStyle='#121212f0';g.beginPath();g.roundRect(p-L-4,q-h,2*L+8,2*h,8);g.fill();g.strokeStyle=pill;g.lineWidth=1.5;g.stroke()}else{g.strokeStyle='#121212';g.lineWidth=4;g.strokeText(t,p,q)}g.fillStyle=c;g.fillText(t,p,q)};
+ for(const a of V)B.push([X(a.x)-px(a,k),Y(a.y)-px(a,k),X(a.x)+px(a,k),Y(a.y)+px(a,k)]);for(const a of V)put(cut(a.n),X(a.x),Y(a.y)+px(a,k)+10,13,700,'#fff',al(a),null,true);
+ if(!sel)for(const f of[...M.fam].sort((a,b)=>b[4]-a[4]))if(fon(f,k)&&(!only||f[0]===fam))put(f[1],X(f[2]),Y(f[3]),fsz(f,k),800,only||br&&brp?'#cfcfcf':'#fff',1,null,!only&&!(br&&brp)&&k>.1);
+ for(const[m,n,o]of tags)put(String(n),m[0],m[1],13,800,'#fff',o,'#8a8a8a');
+ for(const[h,c,R]of hs)for(const y of[Math.min(...h.m.map(a=>Y(a.y)))-R-12,Math.max(...h.m.map(a=>Y(a.y)))+R+12]){const n=B.length;put(h.name,X(h.x),y,13,800,'#fff',1,c);if(B.length>n)break}
+ if(!br&&!sel)for(const s of M.sty){const f=M.fam.find(f=>f[0]===s[0]);if(f&&!fon(f,k)&&k<1.6&&(!only||s[0]===fam)&&base[s[0]])put(sty(s[1])[1].toUpperCase(),X(s[2]),Y(s[3]),12,800,'#c4c4c4',.8)}
+ g.globalAlpha=1};
 const redraw=()=>{raf||=requestAnimationFrame(draw)};
 const fly=(k,x,y)=>{cancelAnimationFrame(anim);if(matchMedia('(prefers-reduced-motion:reduce)').matches){vw={k,x,y};return redraw()}const s={...vw},t0=performance.now();const f=t=>{const p=Math.min((t-t0)/520,1),e=1-(1-p)**3;vw={k:s.k*(k/s.k)**e,x:s.x+(x-s.x)*e,y:s.y+(y-s.y)*e};draw();if(p<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)};
 const fit=(l,max=2.4,go=fly,pad=0)=>{const cv=$('cv');if(!l.length)return;const a=v=>[Math.min(...l.map(o=>o[v]-o.r)),Math.max(...l.map(o=>o[v]+o.r))],[x0,x1]=a('x'),[y0,y1]=a('y');go(Math.min((cv.clientWidth-60)/(x1-x0),(cv.clientHeight-60-pad)/(y1-y0),max),(x0+x1)/2,(y0+y1)/2)};
@@ -139,7 +155,7 @@ const map=async()=>{try{if(!M){$('maph').textContent='Chargement de la carte…'
  if(near!==T){near=T;await readAll();grow();$('arts').innerHTML=M.O.map(a=>`<option value="${esc(a.n)}">`).join('')}if(!G)graph();if(st.tab!=='carte')return;
  $('mscope').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(only?'1':br?'2':'0')));
  $('brs').hidden=!br;if(br){const c={};for(const e of M.B)c[pair(e)]=(c[pair(e)]||0)+1;if(brp&&!c[brp])brp='';$('brs').innerHTML=`<option value="">Tous les genres (${M.B.length})</option>`+Object.keys(c).sort((a,b)=>c[b]-c[a]).map(q=>`<option value="${q}">${esc(q.split('-').map(i=>M.fam[i][1]).join(' × '))} (${c[q]})</option>`).join('');$('brs').value=brp}bridges();
- $('maph').textContent=br?'Les feats entre deux genres. Choisis une rencontre pour ne voir que celle-là.':only?`${plural(G.cnt.size,'artiste')} dans cette playlist, en couleur selon leur style.`:`${M.O.length.toLocaleString('fr-FR')} artistes. Plus deux genres se ressemblent, plus ils sont proches. Zoome pour voir les groupes.`;
+ $('maph').textContent=br?'Plus le ruban est épais, plus il y a de feats entre deux genres. Choisis une rencontre pour voir les artistes.':only?`${plural(G.cnt.size,'artiste')} dans cette playlist, en couleur selon leur style.`:`${M.O.length.toLocaleString('fr-FR')} artistes. Zoome ou touche un genre : plus tu te rapproches, plus d'artistes et de groupes apparaissent.`;
  $('leg').innerHTML=only?[...new Set(T.map(t=>t.st))].filter(Boolean).map(k=>`<span><i style="background:${sty(k)[2]}"></i>${esc(sty(k)[1])}</span>`).join(''):'';
  if(first){first=false;home((k,x,y)=>{vw={k,x,y}})}card();redraw()};
 const card=()=>{const a=st.who&&M?.N.get(st.who);$('mcard').hidden=!a;if(!a)return;const f=M.fam[a.f],s=a.s&&styles.some(q=>q[0]===a.s)?sty(a.s)[1]:'';
@@ -183,18 +199,19 @@ $('brs').onchange=e=>{brp=e.target.value;goto('');map();home()};
 $('mscope').onclick=e=>{const b=e.target.closest('button');if(!b||!M)return;only=b.dataset.v==='1';br=b.dataset.v==='2';goto('');map();home()};
 $('mq').onchange=e=>{const q=e.target.value.trim().toLowerCase();if(!q||!M?.O)return;const f=t=>M.O.find(a=>t(a.n.toLowerCase())),a=f(n=>n===q)||f(n=>n.startsWith(q))||f(n=>n.includes(q));if(a){goto(a.n);e.target.value='';e.target.blur()}else say('Artiste introuvable dans tes playlists.')};
 const big=v=>{const b=$('mapbox');v??=!b.classList.contains('full');b.classList.toggle('full',v);document.body.classList.toggle('lock',v);$('mfull').textContent=v?'Réduire':'Plein écran';requestAnimationFrame(()=>{if(M?.O){if(!st.who)home((k,x,y)=>{vw={k,x,y}});redraw()}})};
-const zoom=(f,px,py)=>{const c=$('cv'),W=c.clientWidth/2,H=c.clientHeight/2;px??=W;py??=H;const k=Math.min(Math.max(vw.k*f,.08),6),x=vw.x+(px-W)/vw.k,y=vw.y+(py-H)/vw.k;vw={k,x:x-(px-W)/k,y:y-(py-H)/k};redraw()};
+const zoom=(f,px,py)=>{const c=$('cv'),W=c.clientWidth/2,H=c.clientHeight/2;px??=W;py??=H;const k=Math.min(Math.max(vw.k*f,.05),14),x=vw.x+(px-W)/vw.k,y=vw.y+(py-H)/vw.k;vw={k,x:x-(px-W)/k,y:y-(py-H)/k};redraw()};
 $('mfull').onclick=()=>big();$('mhome').onclick=()=>{if(!M?.O)return;st.who?goto(''):0;home()};$('mplus').onclick=()=>zoom(1.6);$('mminus').onclick=()=>zoom(1/1.6);
 {const c=$('cv'),P=new Map();let mv=0,lt=0,pd=0;const at=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 c.onpointerdown=e=>{cancelAnimationFrame(anim);c.setPointerCapture(e.pointerId);if(!P.size)mv=0;P.set(e.pointerId,at(e));if(P.size>1){mv=99;const[a,b]=[...P.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}};
 c.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const p=at(e);if(P.size===1){mv+=Math.hypot(p[0]-o[0],p[1]-o[1]);if(mv>6){vw.x-=(p[0]-o[0])/vw.k;vw.y-=(p[1]-o[1])/vw.k;redraw()}P.set(e.pointerId,p)}
  else{const m=l=>[(l[0][0]+l[1][0])/2,(l[0][1]+l[1][1])/2],q=m([...P.values()]);P.set(e.pointerId,p);const l=[...P.values()],n=m(l),d=Math.hypot(l[0][0]-l[1][0],l[0][1]-l[1][1])||1;vw.x-=(n[0]-q[0])/vw.k;vw.y-=(n[1]-q[1])/vw.k;zoom(d/(pd||d),n[0],n[1]);pd=d}};
-const up=(e,ok)=>{const p=P.get(e.pointerId);P.delete(e.pointerId);if(!ok||!p||P.size||mv>8||!M?.O)return;const[px,py]=p,W=c.clientWidth/2,H=c.clientHeight/2;if(Date.now()-lt<300){lt=0;return zoom(2,px,py)}lt=Date.now();
- const bn=br&&!st.who?new Set(brl().flatMap(e=>[e[0],e[1]])):null;let b=null,bd=1e9;for(const a of M.O){if(only&&!G.cnt.has(a.n)||bn&&!bn.has(a))continue;const d=Math.hypot((a.x-vw.x)*vw.k+W-px,(a.y-vw.y)*vw.k+H-py)-a.r*vw.k;if(d<bd){bd=d;b=a}}
- if(vw.k<.42&&!st.who&&!(b&&b.r*vw.k>4.6&&bd<4)){if(bd<24)fit(M.O.filter(a=>a.f===b.f&&(!only||G.cnt.has(a.n))),2);return}if(b&&bd<24)goto(b.n,false);else if(st.who)goto('')};
+const up=(e,ok)=>{const p=P.get(e.pointerId);P.delete(e.pointerId);if(!ok||!p||P.size||mv>8||!M?.O)return;const[px_,py]=p,W=c.clientWidth/2,H=c.clientHeight/2;if(Date.now()-lt<300){lt=0;return zoom(2,px_,py)}lt=Date.now();
+ let b=null,bd=1e9;for(const a of Z?.keys()||[]){const z=Z.get(a),v=vw.k>=z;if(!v&&!st.who&&!brp)continue;const d=Math.hypot((a.x-vw.x)*vw.k+W-px_,(a.y-vw.y)*vw.k+H-py)-px(a,vw.k);if(d<bd){bd=d;b=a}}
+ if(b&&bd<20)return goto(b.n,false);if(st.who)return goto('');
+ const wx=vw.x+(px_-W)/vw.k,wy=vw.y+(py-H)/vw.k,f=M.fam.map((f,i)=>[Math.hypot(f[2]-wx,f[3]-wy)/(f[4]+40),i]).sort((p,q)=>p[0]-q[0])[0];if(f[0]<1.1){if(fon(M.fam[f[1]],vw.k)&&M.fam[f[1]][4]*vw.k<120)fit(M.O.filter(a=>a.f===f[1]),2);else fly(Math.min(vw.k*1.9,14),wx,wy)}};
 c.onpointerup=e=>up(e,true);c.onpointercancel=e=>up(e,false);c.onwheel=e=>{e.preventDefault();cancelAnimationFrame(anim);const[a,b]=at(e);zoom(Math.exp(-e.deltaY*.0016),a,b)};
 c.onkeydown=e=>{const s=60/vw.k,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m){e.preventDefault();vw.x+=m[0];vw.y+=m[1];redraw()}else if(e.key==='+'||e.key==='=')zoom(1.6);else if(e.key==='-')zoom(1/1.6);else if(e.key==='Escape')st.who?goto(''):big(false)}}
-new ResizeObserver(redraw).observe($('cv'));document.fonts?.ready.then(redraw);
+new ResizeObserver(redraw).observe($('cv'));document.fonts?.ready.then(()=>{fk++;redraw()});
 $('pp').onclick=()=>guard(async()=>{await api(playing?'/me/player/pause':'/me/player/play','PUT');playing=!playing;ico()});$('nx').onclick=()=>guard(async()=>{await api('/me/player/next','POST');setTimeout(now,900)});
 let mkl=[];$('mk').onclick=()=>{mkl=view().filter(t=>!t.local);const p=playlists.find(l=>l.id===st.pl);$('mkn').value=st.style?sty(st.style)[1]:(p?p.name+' (copie)':'Ma sélection');$('mkt').textContent=`${plural(mkl.length,'titre affiché','titres affichés')} avec ces filtres. Tes playlists actuelles ne changent pas.`;$('mkbox').hidden=false};$('mkno').onclick=()=>$('mkbox').hidden=true;
 $('mkok').onclick=()=>guard(async()=>{const name=$('mkn').value.trim();if(!name||!mkl.length)return;$('mkok').disabled=true;let n=0;try{const p=await api('/me/playlists','POST',{name,public:false,description:'Créée avec Ma musique'});for(let i=0;i<mkl.length;i+=100){await api(`/playlists/${p.id}/items`,'POST',{uris:mkl.slice(i,i+100).map(t=>t.uri)});n=Math.min(i+100,mkl.length)}$('mkbox').hidden=true;say(`« ${name} » est créée avec ${plural(n,'titre')}.`,'https://open.spotify.com/playlist/'+p.id,'Voir')}catch(e){if(n){say(`Playlist créée, mais seulement ${n} titres sur ${mkl.length} ont été ajoutés.`);return}throw e}finally{$('mkok').disabled=false}});
