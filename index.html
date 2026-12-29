@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ma musique</title>
+<meta name="theme-color" content="#121212"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ma musique"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.spotify.com https://accounts.spotify.com; img-src 'self' data: https://*.scdn.co https://*.spotifycdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&family=Montserrat:wght@400..800&family=Outfit:wght@400..800&family=Sora:wght@400..800&family=Space+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<section id="login" class="w" hidden>
+<h1>Ma musique</h1><p>Tes playlists, triées par style, lancées sur ton Spotify.</p>
+<ol><li>Ouvre <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">le tableau de bord Spotify</a> et crée une application avec « Web API ».</li>
+<li>Dans « Redirect URIs », colle cette adresse :<div class="copy"><code id="ruri"></code><button id="cpr" class="ghost">Copier</button></div></li>
+<li>Copie le « Client ID » ici. N'utilise jamais le « Client secret ».</li></ol>
+<form id="lf"><label for="cid">Client ID</label><input id="cid" autocomplete="off" autocapitalize="off" spellcheck="false" required pattern="\s*[0-9a-fA-F]{32}\s*" title="32 lettres et chiffres"><button class="big main">Se connecter à Spotify</button></form><p id="lerr" role="alert"></p></section>
+<div id="app" hidden>
+<header class="w"><div class="top"><h1 id="ttl">Ma musique</h1><button id="setb" aria-expanded="false">Réglages</button></div>
+<select id="pls" aria-label="Playlist"></select>
+<div id="tiles" role="group" aria-label="Style"></div>
+<div class="seg" id="seg" role="group" aria-label="Énergie"><button data-v="">Tout</button><button data-v="0">Calme</button><button data-v="1">Moyen</button><button data-v="2">À fond</button></div>
+<button id="go" class="big main">Lancer</button>
+<p id="sm" class="soft" role="status"></p></header>
+<main class="w"><nav role="tablist"><button role="tab" data-t="titres">Titres</button><button role="tab" data-t="carte">Artistes</button></nav>
+<section id="titres"><div class="tools"><input type="search" id="q" placeholder="Titre ou artiste" aria-label="Chercher un titre ou un artiste"><select id="sort" aria-label="Trier"><option value="new">Ajout récent</option><option value="az">A à Z</option><option value="bpm">Tempo</option></select></div>
+<div class="info"><span id="n"></span><button id="doubt" class="ghost" aria-pressed="false">À confirmer</button><button id="mk" class="ghost">Créer cette playlist</button></div>
+<div id="mkbox" class="card" hidden><label for="mkn">Nom de la playlist privée</label><input id="mkn" maxlength="100"><p id="mkt" class="soft"></p><div class="rowb"><button id="mkok" class="main">Créer dans Spotify</button><button id="mkno" class="ghost">Annuler</button></div></div>
+<div id="list"></div><button id="more" class="ghost full">Voir plus</button></section>
+<section id="carte" hidden><div class="zoom"><p>Un trait relie deux artistes qui partagent un titre. Touche un nom.</p><div><button class="ghost" id="zo" aria-label="Dézoomer">−</button><button class="ghost" id="zi" aria-label="Zoomer">+</button></div></div><div id="map" tabindex="0" aria-label="Carte des collaborations"></div><div id="who"></div></section></main>
+<div id="set" class="w" hidden><h2>Couleurs et styles</h2><div id="sw"></div><button id="adds" class="ghost">Ajouter un style</button>
+<label for="font">Police</label><select id="font"><option>DM Sans</option><option>Montserrat</option><option>Outfit</option><option>Sora</option><option>Space Grotesk</option></select><button id="rst" class="ghost">Couleurs de départ</button>
+<h2>Vérifier des titres avec Claude</h2><p class="soft">Copie la liste, colle-la dans Claude, puis colle sa réponse ci-dessous.</p><button id="cpd" class="ghost">Copier 40 titres à confirmer</button>
+<h2>Sauvegarde</h2><p class="soft">Tes corrections restent sur cet appareil. Copie-les pour les remettre sur un autre.</p><button id="cps" class="ghost">Copier ma sauvegarde</button>
+<label for="imp">Réponse de Claude ou sauvegarde</label><textarea id="imp" rows="4"></textarea><button id="impb" class="ghost">Importer</button>
+<h2>Compte</h2><button id="ref" class="ghost">Actualiser la playlist</button><button id="out" class="ghost">Se déconnecter</button></div>
+<div id="bar"><div id="msg" role="status">Prêt.</div><button id="pp" aria-label="Lecture ou pause"></button><button id="nx" aria-label="Titre suivant"><svg viewBox="0 0 20 20"><path d="M2 2l11 8L2 18zM14 2h4v16h-4z"/></svg></button></div></div>
+<script type="module" src="app.js"></script></body></html>
