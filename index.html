@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ma musique</title>
-<meta name="theme-color" content="#121212"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d0d0e"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ma musique"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.spotify.com https://accounts.spotify.com; img-src 'self' data: https://*.scdn.co https://*.spotifycdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'">
@@ -16,27 +16,23 @@
 <li>Copie le « Client ID » ici. N'utilise jamais le « Client secret ».</li></ol>
 <form id="lf"><label for="cid">Client ID</label><input id="cid" autocomplete="off" autocapitalize="off" spellcheck="false" required pattern="\s*[0-9a-fA-F]{32}\s*" title="32 lettres et chiffres"><button class="big main">Se connecter à Spotify</button></form><p id="lerr" role="alert"></p></section>
 <div id="app" hidden>
-<header class="w"><div class="top"><h1 id="ttl">Ma musique</h1><button id="setb" aria-expanded="false">Réglages</button></div>
-<select id="pls" aria-label="Playlist"></select>
-<div id="tiles" role="group" aria-label="Style"></div>
-<div class="seg" id="seg" role="group" aria-label="Énergie"><button data-v="">Tout</button><button data-v="0">Calme</button><button data-v="1">Moyen</button><button data-v="2">À fond</button></div>
-<button id="go" class="big main">Lancer</button>
-<p id="sm" class="soft" role="status"></p></header>
-<main class="w"><nav role="tablist"><button role="tab" data-t="titres">Titres</button><button role="tab" data-t="carte">Artistes</button></nav>
-<section id="titres"><div class="tools"><input type="search" id="q" placeholder="Titre ou artiste" aria-label="Chercher un titre ou un artiste"><select id="sort" aria-label="Trier"><option value="new">Ajout récent</option><option value="az">A à Z</option><option value="bpm">Tempo</option></select></div>
-<div class="info"><span id="n"></span><button id="doubt" class="ghost" aria-pressed="false">À confirmer</button><button id="mk" class="ghost">Créer cette playlist</button></div>
+<header class="w"><h1 id="ttl" class="sr">Ma musique</h1><div class="top"><select id="pls" aria-label="Playlist"></select><button id="setb" class="icb" aria-label="Réglages" aria-expanded="false"><svg viewBox="0 0 24 24" class="ic"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/></svg></button></div><p id="sm" class="soft" role="status"></p></header>
+<main class="w"><nav role="tablist"><button role="tab" data-t="titres">Titres</button><button role="tab" data-t="carte">Carte</button><i id="ink"></i></nav>
+<section id="titres"><div id="dist" aria-hidden="true"></div><div id="tiles" class="sc" role="group" aria-label="Style"></div>
+<div class="act"><div><b id="n"></b><div class="seg" id="seg" role="group" aria-label="Énergie"><button data-v="">Tout</button><button data-v="0">Calme</button><button data-v="1">Moyen</button><button data-v="2">À fond</button></div></div><button id="go" aria-label="Lancer"></button></div>
+<div class="tools"><input type="search" id="q" placeholder="Rechercher" aria-label="Chercher un titre ou un artiste"><select id="sort" aria-label="Trier"><option value="new">Récents</option><option value="az">A à Z</option><option value="bpm">Tempo</option></select></div>
+<div class="info"><button id="doubt" aria-pressed="false">À confirmer</button><button id="mk">Créer une playlist</button></div>
 <div id="mkbox" class="card" hidden><label for="mkn">Nom de la playlist privée</label><input id="mkn" maxlength="100"><p id="mkt" class="soft"></p><div class="rowb"><button id="mkok" class="main">Créer dans Spotify</button><button id="mkno" class="ghost">Annuler</button></div></div>
-<div id="list"></div><button id="more" class="ghost full">Voir plus</button></section>
-<section id="carte" hidden><div class="seg" id="mscope" role="group" aria-label="Étendue de la carte"><button data-v="0" aria-pressed="true">Tout</button><button data-v="1" aria-pressed="false">Playlist</button><button data-v="2" aria-pressed="false">Ponts entre genres</button></div>
-<select id="brs" aria-label="Rencontre entre deux genres" hidden></select>
-<input id="mq" list="arts" placeholder="Aller à un artiste" aria-label="Aller à un artiste"><datalist id="arts"></datalist><p id="maph" class="soft"></p>
-<div id="mapbox"><canvas id="cv" tabindex="0" role="img" aria-label="Carte des artistes. La recherche juste au-dessus donne les mêmes informations en texte."></canvas><div class="mt"><button id="mhome">Tout voir</button><button id="mfull">Plein écran</button></div><div class="mz"><button id="mplus" aria-label="Zoomer">+</button><button id="mminus" aria-label="Dézoomer">−</button></div><div id="mcard" hidden></div></div>
-<div id="leg"></div><div id="who"></div></section></main>
+<div id="list"></div><button id="more" class="ghost wide">Voir plus</button></section>
+<section id="carte" hidden><div class="mrow"><div class="seg" id="mscope" role="group" aria-label="Étendue de la carte"><button data-v="0" aria-pressed="true">Tout</button><button data-v="1" aria-pressed="false">Playlist</button><button data-v="2" aria-pressed="false">Ponts</button></div><button id="msb" class="icb" aria-label="Chercher un artiste" aria-expanded="false"><svg viewBox="0 0 24 24" class="ic"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16.2 16.2 20.5 20.5"/></svg></button></div>
+<div id="mqw" hidden><input id="mq" list="arts" placeholder="Nom d'un artiste" aria-label="Aller à un artiste"><datalist id="arts"></datalist></div><select id="brs" aria-label="Rencontre entre deux genres" hidden></select><p id="maph" class="sr" role="status"></p>
+<div id="mapbox"><canvas id="cv" tabindex="0" role="img" aria-label="Carte des artistes. La recherche au-dessus donne les mêmes informations en texte."></canvas><div class="mt"><button id="mhome" class="icb" aria-label="Tout voir"><svg viewBox="0 0 24 24" class="ic"><path d="M4 12h16M4 12l6-6M4 12l6 6"/></svg></button><button id="mfull" class="icb" aria-label="Plein écran"><svg viewBox="0 0 24 24" class="ic"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div><div class="mz"><button id="mplus" class="icb" aria-label="Zoomer"><svg viewBox="0 0 24 24" class="ic"><path d="M12 5v14M5 12h14"/></svg></button><button id="mminus" class="icb" aria-label="Dézoomer"><svg viewBox="0 0 24 24" class="ic"><path d="M5 12h14"/></svg></button></div><div id="mcard" hidden></div></div>
+<div id="who"></div></section></main>
 <div id="set" class="w" hidden><h2>Couleurs et styles</h2><div id="sw"></div><button id="adds" class="ghost">Ajouter un style</button>
 <label for="font">Police</label><select id="font"><option>DM Sans</option><option>Montserrat</option><option>Outfit</option><option>Sora</option><option>Space Grotesk</option></select><button id="rst" class="ghost">Couleurs de départ</button>
 <h2>Vérifier des titres avec Claude</h2><p class="soft">Copie la liste, colle-la dans Claude, puis colle sa réponse ci-dessous.</p><button id="cpd" class="ghost">Copier 40 titres à confirmer</button>
 <h2>Sauvegarde</h2><p class="soft">Tes corrections restent sur cet appareil. Copie-les pour les remettre sur un autre.</p><button id="cps" class="ghost">Copier ma sauvegarde</button>
 <label for="imp">Réponse de Claude ou sauvegarde</label><textarea id="imp" rows="4"></textarea><button id="impb" class="ghost">Importer</button>
 <h2>Compte</h2><button id="ref" class="ghost">Actualiser la playlist</button><button id="out" class="ghost">Se déconnecter</button></div>
-<div id="bar"><div id="msg" role="status">Prêt.</div><button id="pp" aria-label="Lecture ou pause"></button><button id="nx" aria-label="Titre suivant"><svg viewBox="0 0 20 20"><path d="M2 2l11 8L2 18zM14 2h4v16h-4z"/></svg></button></div></div>
+<div id="bar"><div id="eq" aria-hidden="true"><i></i><i></i><i></i></div><div id="msg" role="status">Prêt à jouer</div><button id="pp" aria-label="Lecture ou pause"></button><button id="nx" aria-label="Titre suivant"><svg viewBox="0 0 20 20"><path d="M2 2l11 8L2 18zM14 2h4v16h-4z"/></svg></button></div></div>
 <script type="module" src="app.js"></script></body></html>
