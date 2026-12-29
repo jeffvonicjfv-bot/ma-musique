@@ -55,7 +55,7 @@ const tidy=l=>l.filter(p=>!HIDE.test(p.name)).map((p,i)=>[p,i]).sort((a,b)=>num(
 let playlists=tidy(store.get('lists',[])),T=[],byId=new Map(),G=null,playing=false;
 const slim=x=>{const t=x.item||x.track;if(!t||t.type==='episode'||!t.uri)return null;const im=t.album?.images||[];return{id:t.id||t.uri,uri:t.uri,name:t.name||'Sans titre',by:(t.artists||[]).map(a=>a.name).filter(Boolean),img:(im[im.length-2]||im[0]||{}).url||'',add:x.added_at||'',local:!!(x.is_local||t.is_local),dur:t.duration_ms||0}};
 const load=raw=>{fam=pick(raw||[]);T=[];byId=new Map();for(const r of raw||[])if(!byId.has(r.id)){const t={...r};byId.set(t.id,t);T.push(t)}
- for(const t of T){const f=fixOf(t.id),b=known(t.id);t.en=b?b[2]:-1;t.bpm=b?b[3]:0;if(f){t.st=f[0];t.sure=f[1];t.why=f[2]||''}else if(b){t.st=b[0];t.sure=b[1]}else t.st=null}
+ for(const t of T){const f=fixOf(t.id),b=known(t.id);t.en=b?b[2]:-1;t.bpm=b?b[3]:0;const al=base[fam]?.alt?.[t.id];if(f){t.st=f[0]||(!f[1]&&al)||'';t.sure=f[1];t.why=f[2]||''}else if(!b&&al){t.st=al;t.sure=0}else if(b){t.st=b[0];t.sure=b[1]}else t.st=null}
  const some=T.some(t=>t.st);for(const t of T)if(t.st===null){t.sure=some?0:1;t.st='';if(some){const c={};for(const u of T)if(u.st&&u.by[0]===t.by[0])c[u.st]=(c[u.st]||0)+(u.sure?3:1);t.st=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''}}
  G=null;st.who='';$('who').innerHTML='';if(only)first=true;render()};
 let run=0,bkSeen=false;
@@ -427,7 +427,7 @@ const again=async()=>{await scan();const y=$('cl').scrollTop;clUI();mark();$('cl
 const undo=(m,f)=>say(m,null,null,['Annuler',()=>guard(async()=>{await f();await again();say("C'est annulé.")})]);
 // « Bien ici » : le titre quitte la liste et prend le style le plus courant de son artiste dans cette playlist, à confirmer au tri rapide.
 const stay=async q=>{const key=(q.f||'-')+':'+q.r.id,old=fixes[key],n={};for(const x of (await cache(q.pl))?.items||[]){if(x.id===q.r.id||!x.by.some(a=>q.r.by.includes(a)))continue;const s=(fixes[(q.f||'-')+':'+x.id]||base[q.f]?.tracks[x.id]||[])[0];if(s&&!isOut(s))n[s]=(n[s]||0)+1}
- const k=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'',put=async v=>{v?fixes[key]=v:delete fixes[key];store.set('fixes',fixes);dirty();if(q.pl===st.pl){const c=await cache(q.pl);if(c)load(c.items)}};await put([k,0,'']);await sleep(260);await again();undo(`${q.r.name} reste dans ${pn(q.pl)}${k?', en '+sty(k)[1]:''}.`,()=>put(old))};
+ const k=base[q.f]?.alt?.[q.r.id]||Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'',put=async v=>{v?fixes[key]=v:delete fixes[key];store.set('fixes',fixes);dirty();if(q.pl===st.pl){const c=await cache(q.pl);if(c)load(c.items)}};await put([k,0,'']);await sleep(260);await again();undo(`${q.r.name} reste dans ${pn(q.pl)}${k?', en '+sty(k)[1]:''}.`,()=>put(old))};
 $('clb').onclick=e=>{if(e.target.closest('#recon'))return login(store.get('cid',''));const c=e.target.closest('.ci');if(!c)return;const b=e.target.closest('button');if(!b)return;
  if(b.dataset.cu){const u=b.dataset.cu;if(cur===u&&np)toggle();else{const q=(CL.out[c.dataset.o]?[CL.out[c.dataset.o]]:CL.dup[c.dataset.d].o).find(x=>x.r.uri===u);play([u],'',{t:q.r})}return}
  if(b.dataset.in!==undefined){b.disabled=true;c.classList.add('gone');stay(CL.out[c.dataset.o]);return}
