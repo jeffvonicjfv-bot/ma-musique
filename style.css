@@ -96,3 +96,6 @@ section{animation:rise .5s var(--e)}
 .wait #dkpp{animation:dkw 1s ease-in-out infinite alternate}@keyframes dkw{to{opacity:.45}}.rm #dkpp{animation:none}
 .kd img,.kd .nc{max-height:38vh}#dkb{margin-top:14px}
 dialog:focus{outline:none}
+.tog{display:flex;align-items:center;gap:16px;width:100%;text-align:left;margin:2px 0 14px}.tog[hidden]{display:none}.tog span{flex:1;min-width:0}.tog b,.tog small{display:block;overflow-wrap:anywhere}.tog b{font-weight:500}.tog small{color:var(--soft);font-size:14px;margin-top:2px}
+.tog i{flex:none;width:52px;height:32px;border-radius:16px;background:#3a3a40;position:relative;transition:background-color .3s}.tog i::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#f5f5f7;transition:transform .35s var(--e)}.tog[aria-checked=true] i{background:var(--acc)}.tog[aria-checked=true] i::after{transform:translateX(20px)}
+.dbl{margin:14px 0}.dbl .rowb{display:grid;gap:8px}.dbl button{width:100%;overflow-wrap:anywhere;padding-block:10px}.dbl .sg{background:#f5f5f7;color:#0d0d0e}
