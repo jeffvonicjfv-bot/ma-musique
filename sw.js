@@ -1,5 +1,5 @@
 // Changer le numéro de version à chaque mise en ligne. L'appli s'ouvre depuis la copie locale, remplacée d'un bloc à chaque nouvelle version. Ne touche jamais aux appels Spotify.
-const C='mm-34',F=['./','index.html','style.css','app.js','styles.json','map.json','bios.json','time.json','manifest.webmanifest','icon-192.png','dm-sans.woff2'];
+const C='mm-35',F=['./','index.html','style.css','app.js','styles.json','map.json','bios.json','time.json','manifest.webmanifest','icon-192.png','dm-sans.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(f=>fetch(f+'?v='+C,{cache:'reload'}).then(r=>{if(!r.ok)throw new Error(f);return c.put(new URL(f,location).href,r)})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('mm-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // Pochettes et photos : gardées sur l'appareil, les plus anciennes partent au-delà de 1 200.
