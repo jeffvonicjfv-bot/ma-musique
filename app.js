@@ -48,14 +48,14 @@ const explain=e=>{if(e.auth||e.status===401){store.del('tok');showLogin('La conn
  if(e instanceof TypeError)return navigator.onLine?'Spotify est injoignable.':'Pas de connexion internet.';return"Spotify n'a pas répondu comme prévu. Réessaie."};
 
 /* ---------- données ---------- */
-const st={pl:store.get('pl',LATIN),style:'',en:'',q:'',sort:'new',doubt:false,tab:'accueil',max:50,who:''};
+const st={pl:store.get('pl',LATIN),style:'',q:'',sort:'new',doubt:false,tab:'accueil',max:50,who:''};
 // Playlists masquées : celles qui commencent par @ les Top 100 et « Ce soir je DJ ». Ordre : le numéro au début du nom (#1, #2, #3.0, #3.1…).
 const HIDE=/^\s*@|\btop\b.*\b100\b|\b100\b.*\btop\b|\btop (songs|titres)\b|ce soir\W+je\W+dj/i,num=n=>{const m=n.match(/^\s*#?\s*(\d+)(?:[.,](\d+))?/);return m?+m[1]*1000+(+m[2]||0):1e9};
 const tidy=l=>l.filter(p=>!HIDE.test(p.name)).map((p,i)=>[p,i]).sort((a,b)=>num(a[0].name)-num(b[0].name)||a[1]-b[1]).map(q=>q[0]);
 let playlists=tidy(store.get('lists',[])),T=[],byId=new Map(),G=null,playing=false;
 const slim=x=>{const t=x.item||x.track;if(!t||t.type==='episode'||!t.uri)return null;const im=t.album?.images||[];return{id:t.id||t.uri,uri:t.uri,name:t.name||'Sans titre',by:(t.artists||[]).map(a=>a.name).filter(Boolean),aid:(t.artists||[]).filter(a=>a.name).map(a=>a.id),img:(im[im.length-2]||im[0]||{}).url||'',add:x.added_at||'',local:!!(x.is_local||t.is_local),dur:t.duration_ms||0}};
 let lpl='';const load=raw=>{if(lpl!==st.pl){lpl=st.pl;pop=true}fam=pick(raw||[]);T=[];byId=new Map();for(const r of raw||[])if(!byId.has(r.id)){const t={...r};byId.set(t.id,t);T.push(t)}
- for(const t of T){const f=fixOf(t.id),b=known(t.id);t.en=b?b[2]:-1;t.bpm=b?b[3]:0;const al=base[fam]?.alt?.[t.id];if(f){t.st=f[0]||(!f[1]&&al)||'';t.sure=f[1];t.why=f[2]||''}else if(!b&&al){t.st=al;t.sure=0}else if(b){t.st=b[0];t.sure=b[1]}else t.st=null}
+ for(const t of T){const f=fixOf(t.id),b=known(t.id);t.bpm=b?b[3]:0;const al=base[fam]?.alt?.[t.id];if(f){t.st=f[0]||(!f[1]&&al)||'';t.sure=f[1];t.why=f[2]||''}else if(!b&&al){t.st=al;t.sure=0}else if(b){t.st=b[0];t.sure=b[1]}else t.st=null}
  const some=T.some(t=>t.st);for(const t of T)if(t.st===null){t.sure=some?0:1;t.st='';if(some){const c={};for(const u of T)if(u.st&&u.by[0]===t.by[0])c[u.st]=(c[u.st]||0)+(u.sure?3:1);t.st=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''}}
  G=null;st.who='';$('who').innerHTML='';if(only)first=true;render()};
 let run=0,bkSeen=false;
@@ -78,7 +78,7 @@ let allRun=false;const syncAll=async()=>{if(allRun||$('app').hidden)return;allRu
 
 /* ---------- affichage ---------- */
 const isImg=u=>!!u&&u.startsWith('https://');
-const mood=()=>T.filter(t=>(!st.style||t.st===st.style)&&(st.en===''||t.en===+st.en));
+const mood=()=>T.filter(t=>!st.style||t.st===st.style);
 const view=()=>{const q=st.q.trim().toLowerCase(),l=mood().filter(t=>(!st.doubt||!t.sure)&&(!q||(t.name+' '+t.by.join(' ')).toLowerCase().includes(q)));return l.sort(st.sort==='az'?(a,b)=>a.name.localeCompare(b.name,'fr'):st.sort==='bpm'?(a,b)=>(a.bpm||999)-(b.bpm||999):(a,b)=>b.add.localeCompare(a.add))};
 // Animations : le réglage de l'appli passe avant celui du téléphone. Sans choix, on suit le téléphone.
 const RMQ=matchMedia('(prefers-reduced-motion:reduce)'),RM={get matches(){const v=store.get('anim',null);return v===null?RMQ.matches:!v}},animUI=()=>{document.documentElement.classList.toggle('rm',RM.matches);$('anb').setAttribute('aria-checked',!RM.matches);$('ans').textContent=RMQ.matches&&store.get('anim',null)===null?"Ton téléphone demande de les réduire, donc l'appli les coupe. Active-les ici pour les garder quand même.":'Transitions, cartes en 3D et mouvements de la carte.'},setAnim=v=>{store.set('anim',v?1:0);animUI()};RMQ.addEventListener?.('change',animUI);
@@ -99,10 +99,10 @@ const head=()=>{const c={};T.forEach(t=>c[t.st]=(c[t.st]||0)+1);const ks=[...sty
  if(st.style&&!c[st.style])st.style='';const kk=ks.filter(Boolean).sort((a,b)=>c[b]-c[a]),sig=st.pl+kk.map(k=>k+sty(k)[1]+sty(k)[2]).join(),box=$('tiles');box.hidden=$('dist').hidden=!show;box.classList.toggle('on',!!st.style);$('dist').className=st.style?'on':'';
  if(box.dataset.s!==sig){box.dataset.s=sig;box.scrollLeft=0;box.innerHTML=kk.map(k=>`<button data-k="${esc(k)}"><i style="background:${sty(k)[2]}"></i>${esc(sty(k)[1])}<b></b></button>`).join('');$('dist').innerHTML=kk.map((k,i)=>`<i data-k="${esc(k)}" style="background:${sty(k)[2]};animation-delay:${i*45}ms"></i>`).join('')}
  for(const b of box.children){b.setAttribute('aria-pressed',st.style===b.dataset.k);b.lastChild.textContent=c[b.dataset.k]}for(const i of $('dist').children){i.style.flexGrow=c[i.dataset.k];i.classList.toggle('s',i.dataset.k===st.style)}
- const en=T.some(t=>t.en>=0);$('seg').hidden=!en;if(!en)st.en='';$('seg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.en));
+ 
  const n=mood().length;$('go').disabled=!n;if(!$('go').firstChild)$('go').innerHTML=PLAY;$('go').setAttribute('aria-label',n?'Lancer '+(st.style?sty(st.style)[1]:'au hasard'):'Aucun titre')};
 let cn=0,cr=0;const count=n=>{cancelAnimationFrame(cr);const a=cn,t0=performance.now();if(RM.matches||a===n){cn=n;$('n').textContent=plural(n,'titre');return}const f=t=>{const p=Math.min((t-t0)/500,1);cn=Math.round(a+(n-a)*(1-(1-p)**4));$('n').textContent=plural(cn,'titre');if(p<1)cr=requestAnimationFrame(f)};cr=requestAnimationFrame(f)};
-let popT=-1e4;const list=()=>{const l=view();count(l.length);$('doubt').setAttribute('aria-pressed',st.doubt);$('mk').hidden=!l.length;{const k=T.reduce((n,t)=>n+!t.sure,0);$('tri').hidden=!k;$('tri').textContent='Tri rapide'}keyed($('list'),l.slice(0,st.max).map(t=>[t.id,row(t),t.st]));if(!l.length&&T.length)$('list').innerHTML='<p style="padding:24px 0">Aucun titre ici. Élargis le style ou l\'énergie.</p>';[...$('list').children].slice(0,13).forEach((n,i)=>n.style.setProperty('--i',i));mark();$('more').hidden=l.length<=st.max;{const w=performance.now();if(pop)popT=w;$('list').className=w-popT<700?'in':'';pop=false}};
+let popT=-1e4;const list=()=>{const l=view();count(l.length);$('doubt').setAttribute('aria-pressed',st.doubt);$('mk').hidden=!l.length;{const k=T.reduce((n,t)=>n+!t.sure,0);$('tri').hidden=!k;$('tri').textContent='Tri rapide'}keyed($('list'),l.slice(0,st.max).map(t=>[t.id,row(t),t.st]));if(!l.length&&T.length)$('list').innerHTML='<p style="padding:24px 0">Aucun titre ici. Change de style ou de recherche.</p>';[...$('list').children].slice(0,13).forEach((n,i)=>n.style.setProperty('--i',i));mark();$('more').hidden=l.length<=st.max;{const w=performance.now();if(pop)popT=w;$('list').className=w-popT<700?'in':'';pop=false}};
 const sc={};const tab=()=>{const o=document.body.dataset.tab;if(o!==st.tab){if(o)sc[o]=scrollY;if(o==='accueil')for(const i of['hg','hh','hd','hn'])$(i).classList.add('still');document.body.dataset.tab=st.tab;requestAnimationFrame(()=>scrollTo(0,sc[st.tab]||0))}document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===st.tab));for(const i of['accueil','titres','carte'])$(i).hidden=st.tab!==i;if(st.tab==='carte')map();if(st.tab==='accueil')homeUI()};
 const render=()=>{head();list();tab();if(st.who)who()};
 
@@ -311,14 +311,14 @@ const doImport=()=>{try{const m=$('imp').value.match(/[\[{][\s\S]*[\]}]/),j=JSON
 
 /* ---------- événements ---------- */
 $('lf').onsubmit=e=>{e.preventDefault();login($('cid').value.trim())};$('cpr').onclick=async()=>{try{await navigator.clipboard.writeText(REDIRECT);$('cpr').textContent='Copié'}catch{$('lerr').textContent="Copie refusée : sélectionne l'adresse à la main."}};
-const choose=id=>{rec=[id,...rec.filter(x=>x!==id)].slice(0,8);store.set('rec',rec);if(st.tab==='accueil')st.tab='titres';sc.titres=0;st.pl=id;st.style='';st.en='';st.max=50;st.doubt=false;pop=true;store.set('pl',id);fillLists();scrollTo(0,0);sync()};
+const choose=id=>{rec=[id,...rec.filter(x=>x!==id)].slice(0,8);store.set('rec',rec);if(st.tab==='accueil')st.tab='titres';sc.titres=0;st.pl=id;st.style='';st.max=50;st.doubt=false;pop=true;store.set('pl',id);fillLists();scrollTo(0,0);sync()};
 const pkOff=f=>shut('pk',f);
 $('plb').onclick=()=>{fillLists();openD('pk');$('pkg').querySelector('[aria-current]')?.scrollIntoView({block:'center'})};$('pkx').onclick=()=>pkOff();$('pk').oncancel=e=>{e.preventDefault();pkOff()};
 $('pkg').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;const id=b.dataset.pl;if(id===st.pl)return pkOff(()=>{if(st.tab==='accueil'){st.tab='titres';tab()}});if(!document.startViewTransition||RM.matches){$('pk').close();return choose(id)}
  // la pochette choisie glisse jusqu'à l'en-tête
  const c=b.querySelector('.cv');c.style.viewTransitionName='cov';document.startViewTransition(()=>{$('pk').close();choose(id);$('plb').querySelector('.cv').style.viewTransitionName='cov'}).finished.finally(()=>{const v=$('plb').querySelector('.cv');if(v)v.style.viewTransitionName=''})};
 $('tiles').onclick=e=>{const b=e.target.closest('button');if(b){pop=true;st.style=st.style===b.dataset.k?'':b.dataset.k;st.max=50;head();list()}};
-$('seg').onclick=e=>{const b=e.target.closest('button');if(b){pop=true;st.en=b.dataset.v;st.max=50;head();list()}};
+
 $('go').onclick=()=>mix(mood(),st.style?sty(st.style)[1]:pn(st.pl));$('q').oninput=e=>{st.q=e.target.value;st.max=50;list()};$('sort').onchange=e=>{pop=true;st.sort=e.target.value;list()};$('doubt').onclick=()=>{pop=true;st.doubt=!st.doubt;list()};$('more').onclick=()=>{st.max+=50;list()};
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!$('set').hidden)$('setb').click();if(st.tab===b.dataset.t)return scrollTo({top:0,behavior:'smooth'});st.tab=b.dataset.t;tab()};
 const of=e=>{const r=e.target.closest('.t');return r&&byId.get(r.dataset.id)};
@@ -508,7 +508,7 @@ const trace=()=>{const a=M.N.get(ends[0]),b=M.N.get(ends[1]);if(!a||!b||a===b)re
  const used=new Set();path=r;path.s=r.slice(1).map((q,i)=>{const l=[...r[i].t].filter(t=>q.t.has(t)),t=l.find(t=>!used.has(t)&&ALL.has(t))||l.find(t=>!used.has(t))||l[0];used.add(t);return t});Z=null;scT=performance.now()+500;steps();card();const ch=$('mcard').offsetHeight+16;fit(r,1.3,(k,x,y)=>fly(k,x,y+(ch-40)/2/k),ch+44)};
 const sRow=(id,x='')=>`<div class="t"><button class="p" data-uri="spotify:track:${esc(id)}" data-nm="${esc(tn(id))}" aria-label="Écouter ${esc(tn(id))}">${ALL.get(id)?.img?.startsWith('https://')?`<img src="${esc(ALL.get(id).img)}" alt="" loading="lazy" decoding="async">`:''}<i>${PLAY}</i></button><div><strong>${esc(tn(id))}</strong><span>${esc(tby(id).join(', '))}</span>${x}</div></div>`;
 const steps=()=>{if(!tj&&!mx)return;if(tj)$('who').innerHTML=path?`<h2>${esc(path[0].n)} → ${esc(path[path.length-1].n)}</h2><button class="main" id="tgo">Écouter le chemin</button><div class="pa">${path.map((a,i)=>`<button data-a="${esc(a.n)}"><i style="background:${M.fam[a.f][5]}"></i>${esc(a.n)}</button>${path.s[i]?sRow(path.s[i]):''}`).join('')}</div>`:'<p class="soft pad">Choisis deux artistes dans les champs ou directement sur la carte.</p>';
- else $('who').innerHTML=mxl.length?`<h2>${esc(M.fam[xs[0]][1])} → ${esc(M.fam[xs[1]][1])}</h2><div class="rowb"><button class="main" id="xgo">Écouter ${plural(mxl.length,'titre')}</button><button class="ghost" id="xre">Refaire</button></div><div class="mxl">${mxl.map(q=>sRow(q.id,`<em><i style="background:${q.c}"></i>${q.bpm} BPM, ${['calme','moyen','à fond'][q.en]}</em>`)).join('')}</div>`:'<p class="soft pad">Touche deux genres sur la carte. Je relie le premier au second par le tempo et l\'énergie.</p>'};
+ else $('who').innerHTML=mxl.length?`<h2>${esc(M.fam[xs[0]][1])} → ${esc(M.fam[xs[1]][1])}</h2><div class="rowb"><button class="main" id="xgo">Écouter ${plural(mxl.length,'titre')}</button><button class="ghost" id="xre">Refaire</button></div><div class="mxl">${mxl.map(q=>sRow(q.id,`<em><i style="background:${q.c}"></i>${q.bpm} BPM</em>`)).join('')}</div>`:'<p class="soft pad">Touche deux genres sur la carte. Je relie le premier au second par le tempo.</p>'};
 for(const[id,i]of[['ta',0],['tb',1]])$(id).onchange=e=>{const q=e.target.value.trim().toLowerCase();if(!q||!M?.O){ends[i]='';path=null;Z=null;steps();card();redraw();return}const f=t=>M.O.find(a=>t(a.n.toLowerCase())),a=f(n=>n===q)||f(n=>n.startsWith(q))||f(n=>n.includes(q));if(!a)return say('Artiste introuvable dans tes playlists.');ends[i]=a.n;endUI();e.target.blur();if(ends[0]&&ends[1])trace()};
 $('tsw').onclick=()=>{ends.reverse();endUI();if(ends[0]&&ends[1])trace()};
 
@@ -516,10 +516,10 @@ $('tsw').onclick=()=>{ends.reverse();endUI();if(ends[0]&&ends[1])trace()};
 // Tempo comparé à l'octave près : 70 et 140 BPM se mélangent bien.
 const oct=(a,b)=>{const d=Math.log2(b/a);return d-Math.round(d)},feat=id=>{const o=known(id);if(o&&o[3])return o;for(const f in base){const b=base[f].tracks[id];if(b&&b[3])return b}return null};
 const pickG=i=>{if(xs[0]<0||xs[1]>=0)xs=[i,-1];else if(i!==xs[0])xs[1]=i;mixUI()},mixUI=()=>{$('xa').value=xs[0];$('xb').value=xs[1];if(xs[0]>=0&&xs[1]>=0&&xs[0]!==xs[1])makeMix();else{mxl=[];Z=null;steps();card();redraw()}};
-const makeMix=()=>{const pool=i=>{const s=new Map();for(const a of M.O)if(a.f===i)for(const t of a.t){const b=feat(t);if(b&&b[2]>=0&&!s.has(t))s.set(t,{id:t,en:b[2],bpm:b[3],a:tby(t)[0],g:new Set((M.tr.get(t)||[]).map(q=>q.f)),c:M.fam[i][5]})}return[...s.values()]},A=pool(xs[0]),B=pool(xs[1]);
+const makeMix=()=>{const pool=i=>{const s=new Map();for(const a of M.O)if(a.f===i)for(const t of a.t){const b=feat(t);if(b&&b[2]>=0&&!s.has(t))s.set(t,{id:t,bpm:b[3],a:tby(t)[0],g:new Set((M.tr.get(t)||[]).map(q=>q.f)),c:M.fam[i][5]})}return[...s.values()]},A=pool(xs[0]),B=pool(xs[1]);
  if(A.length<3||B.length<3){mxl=[];steps();card();return say("Pas assez de titres analysés dans l'un de ces genres.")}
  const bridge=A.filter(q=>q.g.has(xs[1])).map(q=>({...q,c:'#f5f5f7'})),N=24,rd=l=>l[Math.random()*l.length|0],s=rd(A.filter(q=>!q.g.has(xs[1])).length?A.filter(q=>!q.g.has(xs[1])):A),e=rd(B),dl=oct(s.bpm,e.bpm),used=new Set([s.id,e.id]),art=[s.a];mxl=[s];
- for(let i=1;i<N-1;i++){const p=i/(N-1),bp=s.bpm*2**(dl*p),en=s.en+(e.en-s.en)*p,mid=Math.abs(p-.5)<.09,src=mid&&bridge.some(q=>!used.has(q.id))?bridge:p<.5?A:B;let best=null,bs=1e9;for(const q of src){if(used.has(q.id))continue;const c=Math.abs(oct(bp,q.bpm))*9+Math.abs(en-q.en)*.7+(art.slice(-5).includes(q.a)?1.2:0)+Math.random()*.35;if(c<bs){bs=c;best=q}}if(best){used.add(best.id);art.push(best.a);mxl.push(best)}}
+ for(let i=1;i<N-1;i++){const p=i/(N-1),bp=s.bpm*2**(dl*p),mid=Math.abs(p-.5)<.09,src=mid&&bridge.some(q=>!used.has(q.id))?bridge:p<.5?A:B;let best=null,bs=1e9;for(const q of src){if(used.has(q.id))continue;const c=Math.abs(oct(bp,q.bpm))*9+(art.slice(-5).includes(q.a)?1.2:0)+Math.random()*.35;if(c<bs){bs=c;best=q}}if(best){used.add(best.id);art.push(best.a);mxl.push(best)}}
  mxl.push(e);scT=performance.now()+400;Z=null;steps();card();fit([disc(M.fam[xs[0]]),disc(M.fam[xs[1]])],2)};
 $('xa').onchange=$('xb').onchange=()=>{xs=[+$('xa').value,+$('xb').value];mixUI()};
 const playList=(ids,label)=>play(ids.map(i=>'spotify:track:'+i),label,{ord:true,ctx:label.replace(/\.$/,'')});
