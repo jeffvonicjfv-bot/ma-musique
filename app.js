@@ -15,7 +15,9 @@ let base={},fam=null,fixes=store.get('fixes',{});
 // Chaque playlist triée a sa famille de styles ; les styles ajoutés à la main servent partout.
 const famOf=k=>{for(const f in base)if(base[f].keys.has(k))return f;return null};
 const usable=()=>styles.filter(s=>{const f=famOf(s[0]);return !f||f===fam||!fam});
-const setBase=j=>{base=j||{};if(base.latin)base.latin.styles=DEF;for(const f in base){base[f].keys=new Set(base[f].styles.map(s=>s[0]));for(const d of base[f].styles)if(!styles.some(s=>s[0]===d[0]))styles.push([...d])}};
+// Styles renommés : le nom enregistré sur l'appareil suit, sauf si Max l'a changé lui-même.
+const REN={rf_club:'Shatta, afro et club'};
+const setBase=j=>{base=j||{};if(base.latin)base.latin.styles=DEF;for(const f in base){base[f].keys=new Set(base[f].styles.map(s=>s[0]));for(const d of base[f].styles){const s=styles.find(s=>s[0]===d[0]);if(!s)styles.push([...d]);else if(REN[s[0]]===s[1])s[1]=d[1]}}};
 const pick=raw=>{let best=null,n=0;for(const f in base){let c=0;for(const r of raw)if(base[f].tracks[r.id])c++;if(c>n){n=c;best=f}}return n>=raw.length*.25&&n>=5?best:null};
 const known=id=>{if(fam)return base[fam].tracks[id];for(const f in base)if(base[f].tracks[id])return base[f].tracks[id]};
 const fixOf=id=>{const f=fixes[(fam||'-')+':'+id];if(f)return f;const o=fixes[id];return o&&(o[0]===''||usable().some(s=>s[0]===o[0]))?o:undefined};
